@@ -1,8 +1,19 @@
-﻿__pycache__/
+# Python
+__pycache__/
 *.py[cod]
-.ipynb_checkpoints/
-.env
+*.egg-info/
 .venv/
 venv/
-data/raw/*
-!data/raw/.gitkeep
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Dữ liệu gốc (tải lại bằng load_dataset)
+data/raw/
+
+# Hệ điều hành / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
