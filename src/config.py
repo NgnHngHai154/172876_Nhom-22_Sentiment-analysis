@@ -4,7 +4,7 @@ import random
 import numpy as np
 
 RANDOM_STATE = 42
-LABEL_NAMES = {0: "tích cực", 1: "tiêu cực"}
+LABEL_NAMES = {0: "không phàn nàn", 1: "phàn nàn"}
 
 
 def set_seed(seed: int = RANDOM_STATE) -> None:

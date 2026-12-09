@@ -5,7 +5,7 @@ def evaluate(model, X, y_true, split_name="test", show_plot=True):
       {
         "split": split_name,
         "accuracy": float,
-        "precision": float,   # lớp 1 (tiêu cực)
+        "precision": float,   # lớp 1 (phàn nàn)
         "recall": float,      # lớp 1
         "f1": float,          # lớp 1
         "f1_macro": float,
