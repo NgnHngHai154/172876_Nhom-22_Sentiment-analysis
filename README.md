@@ -1,21 +1,21 @@
-# Phân loại cảm xúc bình luận tiếng Việt (Nhóm 22 - IT3190)
+# Phát hiện phàn nàn từ bình luận tiếng Việt (Nhóm 22 - IT3190)
 
-Bài tập lớn môn Học máy: phân loại nhị phân cảm xúc bình luận sản phẩm
-tiếng Việt thành **tích cực (0)** và **tiêu cực (1)** bằng TF-IDF và Logistic Regression.
+Bài tập lớn môn Học máy: phát hiện bình luận sản phẩm tiếng Việt **không phàn nàn (0)**
+hoặc **có phàn nàn (1)** bằng TF-IDF và Logistic Regression.
 
 ## 1. Bối cảnh và mục tiêu
 Các sàn thương mại điện tử (Shopee, Lazada, Tiki) nhận rất nhiều đánh giá mỗi ngày.
-Việc đọc và phân loại thủ công tốn thời gian và dễ bỏ sót phản hồi tiêu cực quan trọng.
-Dự án xây dựng mô hình học máy tự động nhận diện cảm xúc từ nội dung bình luận.
+Việc đọc và phân loại thủ công tốn thời gian và dễ bỏ sót phản hồi phàn nàn quan trọng.
+Dự án xây dựng mô hình học máy tự động phát hiện phàn nàn từ nội dung bình luận.
 
 Mục tiêu:
-- Tự động phân loại bình luận tích cực / tiêu cực.
-- Thống kê tỷ lệ tích cực / tiêu cực để đánh giá mức độ hài lòng.
+- Tự động phân loại bình luận có phàn nàn / không phàn nàn.
+- Thống kê tỷ lệ phàn nàn để đánh giá vấn đề cần được xử lý.
 - Giúp phát hiện sớm các vấn đề thường gặp (chất lượng, sai mô tả, đóng gói, giao hàng).
 
 ## 2. Dữ liệu
 Bộ dữ liệu ViOCD: https://huggingface.co/datasets/tarudesu/ViOCD
-Nhãn 1 (tiêu cực) còn gồm một số câu hỏi và đề xuất, nên hiểu là "cần được xử lý".
+Nhãn 1 (phàn nàn) còn gồm một số câu hỏi và đề xuất, nên hiểu là "cần được xử lý".
 
 ## 3. Phương pháp
 1. Tiền xử lý: chuẩn hóa Unicode, chữ thường, bỏ URL, rút gọn ký tự lặp, xử lý teencode, tách từ.
@@ -28,7 +28,7 @@ Nhãn 1 (tiêu cực) còn gồm một số câu hỏi và đề xuất, nên hi
 pip install -r requirements.txt
 jupyter notebook
 ```
-Mở file `[Nhóm 22 - IT3190] BTL sentiment analysis.ipynb` và chọn Restart & Run All.
+Mở file `[Nhóm_22_IT3190]_BTL_sentiment_analysis_.ipynb` và chọn Restart & Run All.
 
 ## 5. Cấu trúc thư mục
 ```
