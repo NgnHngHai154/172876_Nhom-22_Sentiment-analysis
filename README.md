@@ -1,7 +1,6 @@
 # Phát hiện phàn nàn từ bình luận tiếng Việt (Nhóm 22 - IT3190)
 
-Bài tập lớn môn Học máy: phát hiện bình luận sản phẩm tiếng Việt **không phàn nàn (0)**
-hoặc **có phàn nàn (1)** bằng TF-IDF và Logistic Regression.
+Bài tập lớn môn Nhập môn Học máy (IT3190), Nhóm 22. Dự án xây dựng mô hình phân loại bình luận sản phẩm tiếng Việt thành **không phàn nàn (0)** và **phàn nàn (1)**, sử dụng TF-IDF và Logistic Regression.
 
 ## 1. Bối cảnh và mục tiêu
 Các sàn thương mại điện tử (Shopee, Lazada, Tiki) nhận rất nhiều đánh giá mỗi ngày.
@@ -41,10 +40,14 @@ reports/     biểu đồ, bảng kết quả, phân tích lỗi
 slides/      slide thuyết trình
 ```
 
-## 7. Kết quả
-(Điền sau khi có số liệu cuối.)
+## 6. Hạn chế
 
-## 8. Hạn chế
-- Teencode, sai chính tả, mỉa mai có thể bị nhận diện sai.
-- Một bình luận vừa khen vừa chê chỉ nhận một nhãn.
-- TF-IDF không nắm được ngữ cảnh (ví dụ "không tồi").
+- Nhãn 1 bao gồm nhiều dạng nội dung; mô hình học theo nhãn của bộ dữ liệu, không xác định riêng từng loại khiếu nại.
+- Teencode, chính tả biến thể, mỉa mai, phủ định phức tạp và bình luận vừa khen vừa chê có thể gây nhầm lẫn.
+- TF-IDF không biểu diễn tốt ngữ cảnh dài; tỷ lệ nhãn khác nhau đáng kể giữa các domain.
+- Một số hàm trong `src/` và ứng dụng Gradio chưa được triển khai. Kết quả hiện có chủ yếu nằm trong notebook.
+- Chưa có kết quả đánh giá test cuối cùng và chưa xác nhận pipeline chạy trọn vẹn trong một môi trường sạch.
+
+## Nhóm thực hiện
+
+Nhóm 22 — lớp 172876, Đại học Bách khoa Hà Nội. Thành viên: Đức Anh, Mỹ, Hải, Dương Mai và Mai Trang.
