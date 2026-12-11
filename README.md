@@ -41,15 +41,6 @@ reports/     biểu đồ, bảng kết quả, phân tích lỗi
 slides/      slide thuyết trình
 ```
 
-## 6. Phân công
-| Thành viên | Công việc chính |
-|---|---|
-| Đức Anh | Mô tả bài toán, demo, ghép notebook |
-| Mỹ | Mô hình Logistic Regression, tuning, phân tích lỗi |
-| Hải | Dữ liệu, EDA, tiền xử lý |
-| Dương Mai | TF-IDF, đánh giá, slides |
-| Mai Trang | Thuyết trình |
-
 ## 7. Kết quả
 (Điền sau khi có số liệu cuối.)
 
