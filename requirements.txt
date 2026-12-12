@@ -1,11 +1,9 @@
-pandas==3.1.2
-numpy==2.5.5
-scikit-learn==1.9.1
-matplotlib==3.11.2
-datasets==5.2.0
-underthesea==9.5.0
-joblib==1.6.0
-jupyter==1.1.1
-
-# Tùy chọn, chỉ cần nếu làm giao diện web
-# gradio==6.33.0
+pandas>=3.0.2
+numpy>=2.4.4
+scikit-learn>=1.10.0
+matplotlib>=3.10.8
+datasets>=5.2.0
+pyvi>=0.1.1
+joblib>=1.6.0
+jupyter>=1.1.1
+gradio>=6.33.0
