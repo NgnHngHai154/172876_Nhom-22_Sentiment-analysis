@@ -27,7 +27,12 @@ Nhãn 1 (phàn nàn) còn gồm một số câu hỏi và đề xuất, nên hi�
 pip install -r requirements.txt
 jupyter notebook
 ```
-Mở file `[Nhóm_22_IT3190]_BTL_sentiment_analysis_.ipynb` và chọn Restart & Run All.
+Chạy lần lượt các notebook trong `notebooks/` từ `01_eda_preprocess.ipynb` → `02_tfidf.ipynb` → `03_model_tuning.ipynb` → `04_evaluation_error.ipynb` → `05_demo.ipynb`.
+
+Hoặc chạy giao diện demo web (sau khi đã có `models/*.joblib`):
+```bash
+python app/demo_gradio.py
+```
 
 ## 5. Cấu trúc thư mục
 ```
@@ -45,8 +50,14 @@ slides/      slide thuyết trình
 - Nhãn 1 bao gồm nhiều dạng nội dung; mô hình học theo nhãn của bộ dữ liệu, không xác định riêng từng loại khiếu nại.
 - Teencode, chính tả biến thể, mỉa mai, phủ định phức tạp và bình luận vừa khen vừa chê có thể gây nhầm lẫn.
 - TF-IDF không biểu diễn tốt ngữ cảnh dài; tỷ lệ nhãn khác nhau đáng kể giữa các domain.
-- Một số hàm trong `src/` và ứng dụng Gradio chưa được triển khai. Kết quả hiện có chủ yếu nằm trong notebook.
-- Chưa có kết quả đánh giá test cuối cùng và chưa xác nhận pipeline chạy trọn vẹn trong một môi trường sạch.
+
+## 7. Kết quả thực nghiệm (ViOCD)
+- Sau tiền xử lý & loại trùng: `train` 4,136 | `val` 544 | `test` 549.
+- Cấu hình tốt nhất trên Validation: TF-IDF (`clean_tokens`, `ngram_range=(1, 2)`, `min_df=2`, `vocab=14,222`) + Logistic Regression (`C=10.0`, `class_weight=None`, `Val F1_1 = 0.9276`).
+- Kết quả trên tập **Test** (549 mẫu):
+  - **Accuracy:** `0.9162` | **F1-macro:** `0.9160`
+  - **Lớp 1 (Phàn nàn):** Precision = `0.8896`, Recall = `0.9534`, F1 = `0.9204`
+  - **Confusion Matrix:** `[[237, 33], [13, 266]]` (`FP = 33`, `FN = 13`)
 
 ## Nhóm thực hiện
 
