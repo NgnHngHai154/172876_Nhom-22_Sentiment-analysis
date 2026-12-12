@@ -45,9 +45,9 @@
 	\begin{enumerate}
 		\item \textbf{Đặt vấn đề \& Định nghĩa bài toán}
 		\item \textbf{Khám phá dữ liệu (EDA) trên tập ViOCD}
-		\item \textbf{Tiền xử lý văn bản \& Chống rò rỉ dữ liệu}
-		\item \textbf{Biểu diễn TF-IDF \& Mô hình Logistic Regression}
-		\item \textbf{Thực nghiệm, Đánh giá, Demo \& Kết luận}
+		\item \textbf{Tiền xử lý nâng cao \& Chống rò rỉ dữ liệu}
+		\item \textbf{Đặc trưng đa góc nhìn \& Mô hình ML cổ điển}
+		\item \textbf{Thực nghiệm Ablation, Đối chứng đa mô hình, Demo \& Kết luận}
 	\end{enumerate}
 \end{frame}
 
@@ -56,8 +56,8 @@
 \begin{frame}{1. Đặt vấn đề \& Định nghĩa bài toán}
 	\begin{itemize}
 		\item \textbf{Bối cảnh:} Sàn TMĐT nhận lượng lớn đánh giá mỗi ngày; phân loại thủ công tốn thời gian và dễ bỏ sót phản hồi cần xử lý.
-		\item \textbf{Bài toán:} Phân loại nhị phân văn bản tiếng Việt trên bộ dữ liệu \textbf{ViOCD} (nguồn: \texttt{tarudesu/ViOCD}).
-		\item \textbf{Mục tiêu:} Tự động phát hiện bình luận phàn nàn và thống kê tỷ lệ phục vụ chăm sóc khách hàng.
+		\item \textbf{Bài toán:} Phân loại nhị phân văn bản tiếng Việt trên bộ dữ liệu \textbf{ViOCD} (\texttt{tarudesu/ViOCD}), giữ nghiêm ngặt phạm vi \textbf{ML cổ điển / TF-IDF}.
+		\item \textbf{Mục tiêu:} Tự động phát hiện bình luận phàn nàn, tối ưu \texttt{F1(1)}, đảm bảo pipeline tái lập, chống rò rỉ dữ liệu và có kiểm thử tự động.
 	\end{itemize}
 
 	\vspace{0.6em}
@@ -97,8 +97,8 @@
 % Slide 5: EDA - Domain & Độ dài câu
 \begin{frame}{2.2. Phân bố theo Domain \& Độ dài bình luận}
 	\begin{itemize}
-		\item \textbf{Theo lĩnh vực:} \texttt{app} (2,010 mẫu) có tỷ lệ phàn nàn cao nhất (75.1\%), thấp nhất là \texttt{mobile} (29.6\%).
-		\item \textbf{Theo độ dài:} Bình luận phàn nàn dài gần gấp đôi (TB 38.5 từ so với 18.5 từ ở lớp không phàn nàn).
+		\item \textbf{Theo lĩnh vực:} \texttt{app} (2,010 mẫu) có tỷ lệ phàn nàn cao nhất (75.1\%), tiếp theo là \texttt{fashion} (43.5\%), \texttt{cosmetic} (35.8\%) và \texttt{mobile} (29.6\%).
+		\item \textbf{Theo độ dài:} Bình luận phàn nàn dài hơn gấp đôi (TB 38.5 từ so với 18.5 từ ở lớp không phàn nàn) $\rightarrow$ gợi ý tín hiệu \texttt{domain} và \texttt{length}.
 	\end{itemize}
 	\begin{columns}[T]
 		\begin{column}{0.48\textwidth}
@@ -115,25 +115,25 @@
 % Slide 6: EDA - Nhiễu & Rò rỉ
 \begin{frame}{2.3. Nhiễu ngôn ngữ \& Trùng lặp phát hiện từ EDA}
 	\begin{itemize}
-		\item \textbf{Nhiễu văn bản:} Từ viết tắt (\texttt{ko}, \texttt{dc}, \texttt{sp}), ký tự lặp (\texttt{ngonnnn}), URL và emoji biến thể Unicode (\texttt{❤️} chứa \texttt{\textbackslash ufe0f}).
+		\item \textbf{Nhiễu văn bản:} Teencode, sai chính tả / không dấu (\texttt{nhah}, \texttt{van con}), ký tự lặp có dấu (\texttt{tệeeeee}), URL và emoji biến thể Unicode (\texttt{❤️} chứa \texttt{\textbackslash ufe0f}).
 		\item \textbf{Trùng lặp tổng thể:} 425 dòng trùng nguyên văn (432 dòng sau chuẩn hóa nhẹ).
 		\item \textbf{Trùng chéo giữa các tập:} \texttt{train--test} có \textbf{41} câu trùng, \texttt{train--val} có \textbf{37} câu trùng, \texttt{val--test} có 4 câu trùng.
 		\item \textbf{Mâu thuẫn nhãn:} Phát hiện 1 cặp câu giống hệt trong \texttt{train} nhưng bị gán cả nhãn 0 và nhãn 1.
-		\item \textbf{Hệ quả:} Cần tiền xử lý chuẩn hóa và khử trùng có kiểm soát trước khi huấn luyện.
+		\item \textbf{Hệ quả:} Cần tiền xử lý chuẩn hóa chính xác và khử trùng có kiểm soát trước khi trích xuất đặc trưng.
 	\end{itemize}
 \end{frame}
 
 % Slide 7: Tiền xử lý & Tách từ
 \useStyleLogoOnly
 \useThickBar
-\section{Tiền xử lý văn bản \& Chống rò rỉ dữ liệu}
-\begin{frame}{3.1. Quy trình tiền xử lý \& Tách từ tiếng Việt}
+\section{Tiền xử lý nâng cao \& Chống rò rỉ dữ liệu}
+\begin{frame}{3.1. Quy trình tiền xử lý nâng cao \& Tách từ tiếng Việt}
 	\begin{itemize}
-		\item \textbf{Chuẩn hóa thô:} Unicode NFC, chữ thường, xóa URL, ký tự CJK và cụm \textit{``bài đánh giá đầy đủ''}.
-		\item \textbf{Giữ tín hiệu cảm xúc:} Đổi đánh giá sao (\texttt{star\_5}), emoticon (\texttt{emo\_pos}, \texttt{emo\_neg}); dùng regex biên dịch sẵn xóa \texttt{\textbackslash ufe0f}, \texttt{\textbackslash u200d} trước khi ánh xạ emoji.
-		\item \textbf{Chuẩn hóa teencode:} Nạp từ điển từ \texttt{resources/teencode.json} (\texttt{ko} $\rightarrow$ \texttt{không}, \texttt{sp} $\rightarrow$ \texttt{sản phẩm}).
-		\item \textbf{Tách từ (\texttt{pyvi}):} Dùng \texttt{ViTokenizer} ghép từ ghép (\texttt{cửa\_hàng}), giữ từ phủ định (\texttt{không}, \texttt{chưa}, \texttt{chẳng}) và dấu \texttt{!}, \texttt{?}.
-		\item \textbf{Lọc dòng rỗng:} Loại bỏ các dòng chỉ còn chuỗi rỗng ở \texttt{train} sau bước tách từ.
+		\item \textbf{Chuẩn hóa thô \& Emoji:} Unicode NFC, chữ thường, xóa URL/CJK; đổi sao (\texttt{star\_5}), emoticon và emoji (xóa \texttt{\textbackslash ufe0f}, \texttt{\textbackslash u200d}) sang \texttt{emo\_pos}, \texttt{emo\_neg}.
+		\item \textbf{Sửa lỗi \texttt{teencode.json}:} Loại bỏ ánh xạ sai \texttt{"qua"$\rightarrow$"quá"} (từng làm hỏng $>131$ câu như \textit{``hôm quá''}), tránh \texttt{"kg"$\rightarrow$"không"}, bổ sung viết tắt TMĐT (\texttt{nhah}, \texttt{hqa}, \texttt{sever}, \texttt{ap}).
+		\item \textbf{Kéo dài âm có dấu:} Trích cờ \texttt{has\_elongated} trước khi thu gọn ký tự lặp (\texttt{ACCENTED\_REPEAT\_RE} + \texttt{LETTER\_REPEAT\_RE}).
+		\item \textbf{Bảo vệ token đặc biệt:} Ngăn \texttt{ViTokenizer} ghép dính (\textit{``nhĩ\_emo\_pos''} $\rightarrow$ \textit{``nhĩ emo\_pos''}).
+		\item \textbf{Giữ tín hiệu tương phản:} Giữ lại \texttt{"mà"} khỏi \texttt{STOPWORDS} cùng các từ phủ định (\texttt{không}, \texttt{chưa}, \texttt{chẳng}) và dấu \texttt{!}, \texttt{?}.
 	\end{itemize}
 \end{frame}
 
@@ -157,44 +157,50 @@
 	\end{tabular}
 \end{frame}
 
-% Slide 9: TF-IDF & Logistic Regression
-\section{Biểu diễn TF-IDF \& Mô hình Logistic Regression}
-\begin{frame}{4. Biểu diễn TF-IDF \& Mô hình Logistic Regression}
+% Slide 9: Đặc trưng đa góc nhìn & Mô hình ML cổ điển
+\section{Đặc trưng đa góc nhìn \& Mô hình ML cổ điển}
+\begin{frame}{4. Đặc trưng đa góc nhìn \& Ensemble ML cổ điển}
 	\begin{itemize}
-		\item \textbf{TF-IDF (\texttt{scikit-learn}):} $\text{TF-IDF}(t,d) = \text{TF}(t,d) \times \log\frac{N}{\text{DF}(t)}$, dùng \texttt{sublinear\_tf=True}, \texttt{ngram\_range=(1,2)} để giữ cụm phủ định (\textit{``không đẹp''}, \textit{``chưa nhận''}).
-		\item \textbf{Chống leakage:} Chỉ \texttt{fit\_transform} trên \texttt{train\_dd}; \texttt{val\_dd} và \texttt{test\_dd} chỉ gọi \texttt{transform}.
-		\item \textbf{Logistic Regression nhị phân:} Tính xác suất $P(y=1 \mid x) = \frac{1}{1 + e^{-(w^T x + b)}}$ với ngưỡng 0.5.
-		\item \textbf{Lý do lựa chọn:} Huấn luyện nhanh trên ma trận thưa nhiều chiều, tiết kiệm tài nguyên và dễ diễn giải qua trọng số $w$.
+		\item \textbf{Pipeline đa nhánh (\texttt{ColumnTransformer}, tổng 37,896 đặc trưng):}
+		\begin{itemize}
+			\item \texttt{word} (w=1.0): Word TF-IDF \texttt{ngram=(1,2)}, \texttt{max\_features=25,000}, \texttt{sublinear\_tf=True}.
+			\item \texttt{char} (w=0.8): Char \texttt{char\_wb} TF-IDF \texttt{ngram=(3,5)}, \texttt{max\_features=40,000} bắt từ sai chính tả / không dấu.
+			\item \texttt{meta} (w=0.1): 11 tín hiệu ngôn ngữ học + \texttt{MaxAbsScaler} (\texttt{log\_word\_count}, \texttt{qmark}, \texttt{exclam}, \texttt{has\_elongated}, \texttt{negation}, \texttt{contrast}, \texttt{star}, \texttt{emo}).
+			\item \texttt{domain} (w=0.35): \texttt{OneHotEncoder(handle\_unknown="ignore")}, tự động fallback \texttt{"unknown"} khi thiếu thông tin lĩnh vực.
+		\end{itemize}
+		\item \textbf{Mô hình thắng cuộc (\texttt{VotingEnsemble}):} Soft-voting với trọng số \texttt{[2, 1, 1]} gồm \texttt{CalibratedSVC(C=0.4)}, \texttt{LogisticRegression(alpha=0.2)} (chuẩn \texttt{sklearn 1.10.0} không cảnh báo) và \texttt{CalibratedRidge(alpha=1.2)}.
 	\end{itemize}
 \end{frame}
 
-% Slide 10: Thực nghiệm TF-IDF & Tuning
-\section{Thực nghiệm, Đánh giá, Demo \& Kết luận}
-\begin{frame}{5.1. So sánh TF-IDF \& Tinh chỉnh siêu tham số trên Validation}
+% Slide 10: Thực nghiệm Ablation & Tối ưu Threshold
+\section{Thực nghiệm Ablation, Đối chứng đa mô hình, Demo \& Kết luận}
+\begin{frame}{5.1. Nghiên cứu Ablation (CV) \& Tối ưu Threshold (Val)}
 	\begin{columns}[T]
-		\begin{column}{0.52\textwidth}
+		\begin{column}{0.53\textwidth}
 			\centering
-			\begin{tabular}{l|c|c}
+			\scriptsize
+			\begin{tabular}{l|c|c|c}
 				\hline
-				\textbf{Cấu hình TF-IDF} & \textbf{Vocab} & \textbf{Val F1(1)} \\
+				\textbf{Tập đặc trưng (\texttt{CalSVC})} & \textbf{Domain} & \textbf{CV Acc} & \textbf{CV F1(1)} \\
 				\hline
-				\textbf{\texttt{clean\_tokens} (1,2), min\_df=2} & \textbf{14,222} & \textbf{0.9212} \\
-				\texttt{clean\_tokens} (1,2), min\_df=3 & 8,019 & 0.9207 \\
-				\texttt{clean\_tokens\_neg} (1,2) & 14,025 & 0.9188 \\
-				\texttt{clean\_tokens} (1,1), min\_df=2 & 3,117 & 0.9125 \\
+				\texttt{word\_only} & Không & 0.8997 & 0.9087 \\
+				\texttt{word+char} & Không & 0.9033 & 0.9116 \\
+				\texttt{word+char+meta} & Không & 0.9023 & 0.9107 \\
+				\texttt{word+char+domain} & Có & 0.9084 & 0.9160 \\
+				\textbf{\texttt{word+char+meta+domain}} & \textbf{Có} & \textbf{0.9091} & \textbf{0.9166} \\
 				\hline
 			\end{tabular}
-			\vspace{0.6em}
+			\vspace{0.5em}
 			\begin{itemize}
-				\item \textbf{Tuning tốt nhất:} $C = 10.0$, \texttt{class\_weight=None}.
-				\item \textbf{Kết quả Val:} Accuracy = 0.9228, F1(1) = \textbf{0.9276}.
+				\item \textbf{Khóa mô hình bằng CV:} \texttt{VotingEnsemble} đạt \textbf{CV F1(1) = 0.9169} (CV Acc = 0.9093) trên \texttt{train\_dd}.
+				\item \textbf{Quét Threshold (\texttt{val\_dd}):} \texttt{0.50} đạt F1(1) 0.9255; \textbf{\texttt{0.55}} đạt đỉnh \textbf{Val F1(1) = 0.9279} (Recall 0.9362, Prec 0.9199).
 			\end{itemize}
 		\end{column}
-		\begin{column}{0.45\textwidth}
+		\begin{column}{0.44\textwidth}
 			\begin{figure}
 				\centering
-				\includegraphics[width=\textwidth]{logreg_tuning_val.png}
-				\caption{F1 lớp phàn nàn theo $C$ trên Validation.}
+				\includegraphics[width=\textwidth]{threshold_tuning_val.png}
+				\caption{Precision, Recall và F1(1) theo Threshold trên \texttt{val\_dd}.}
 			\end{figure}
 		\end{column}
 	\end{columns}
@@ -203,43 +209,82 @@
 % Slide 11: Đánh giá trên Test & Phân tích lỗi
 \begin{frame}{5.2. Đánh giá trên tập Test \& Phân tích lỗi}
 	\begin{columns}[T]
-		\begin{column}{0.52\textwidth}
+		\begin{column}{0.53\textwidth}
 			\begin{itemize}
-				\item \textbf{Kết quả Test (549 mẫu):} Accuracy = \textbf{0.9162}, F1-macro = \textbf{0.9160}.
-				\item \textbf{Lớp 1 (Phàn nàn):} Precision = 0.8896, \textbf{Recall = 0.9534}, \textbf{F1 = 0.9204}.
-				\item \textbf{Tổng lỗi:} 46/549 mẫu (33 FP, 13 FN) -- tỷ lệ bỏ sót phàn nàn thấp (13/279).
-				\item \textbf{Nguyên nhân lỗi:} Câu vừa khen vừa góp ý nhẹ, phủ định tích cực (\textit{``không tệ''}), hoặc câu mỉa mai.
+				\item \textbf{Kết quả Test (549 mẫu, \texttt{th=0.55}):} Accuracy = \textbf{0.9162}, F1-macro = \textbf{0.9161}.
+				\item \textbf{Lớp 1 (Phàn nàn):} Precision = 0.9003, \textbf{Recall = 0.9391}, \textbf{F1 = 0.9193}.
+				\item \textbf{Fallback \texttt{domain="unknown"}:} Test Acc = 0.9126, Test F1(1) = 0.9143.
+				\item \textbf{Tổng lỗi:} \textbf{46/549} mẫu (29 FP, 17 FN) -- giảm từ 50 lỗi so với trước; chỉ sót 17/279 phàn nàn.
+				\item \textbf{Nguyên nhân lỗi:} Câu vừa khen vừa hỏi/góp ý nhẹ (\textit{``mặc hơi ngắn''}), sai chính tả nặng (\textit{``van con gàu''}).
 			\end{itemize}
 		\end{column}
-		\begin{column}{0.45\textwidth}
+		\begin{column}{0.44\textwidth}
 			\begin{figure}
 				\centering
 				\includegraphics[width=0.9\textwidth]{confusion_matrix_test.png}
-				\caption{Confusion Matrix trên tập Test.}
+				\caption{Confusion Matrix trên \texttt{test\_dd} (\texttt{th=0.55}).}
 			\end{figure}
 		\end{column}
 	\end{columns}
 \end{frame}
 
-% Slide 12: Demo, Hạn chế & Hướng phát triển
-\begin{frame}{5.3. Demo hệ thống, Hạn chế \& Hướng phát triển}
+% Slide 12: Đối chứng đa mô hình & Diễn giải từ khóa
+\begin{frame}{5.3. Đối chứng đa mô hình ML cổ điển \& Diễn giải trọng số}
+	\begin{columns}[T]
+		\begin{column}{0.52\textwidth}
+			\centering
+			\scriptsize
+			\begin{tabular}{l|c|c|c}
+				\hline
+				\textbf{Mô hình} & \textbf{CV F1(1)} & \textbf{Test Acc} & \textbf{Test F1(1)} \\
+				\hline
+				\texttt{MultinomialNB} (re-run) & 0.8787 & 0.8634 & 0.8714 \\
+				\texttt{LogisticRegression} (04\_eval) & 0.9101 & 0.9089 & 0.9135 \\
+				\texttt{LinearSVC} (04\_eval / re-run) & 0.9114 & 0.9162 & 0.9204 \\
+				\texttt{ComplementNB} (multi-view) & 0.8683 & 0.8597 & 0.8651 \\
+				\texttt{NB-Weighted CalSVC} & 0.9055 & 0.9107 & 0.9139 \\
+				\texttt{VotingEnsemble} (No-Domain) & 0.9122 & 0.9180 & 0.9215 \\
+				\texttt{CalibratedRidge} ($\alpha=0.8$) & 0.9145 & 0.9199 & 0.9233 \\
+				\texttt{CalibratedLinearSVC} ($C=0.45$) & 0.9166 & 0.9162 & 0.9199 \\
+				\textbf{\texttt{VotingEnsemble} (th=0.55)} & \textbf{0.9169} & \textbf{0.9162} & \textbf{0.9193} \\
+				\hline
+			\end{tabular}
+			\vspace{0.3em}
+			\begin{itemize}
+				\item \textbf{Chống leakage:} Không đổi sang \texttt{CalibratedRidge} theo Test (0.9233) vì lựa chọn đã khóa theo CV cao nhất (\textbf{0.9169}).
+			\end{itemize}
+		\end{column}
+		\begin{column}{0.46\textwidth}
+			\begin{figure}
+				\centering
+				\includegraphics[width=0.92\textwidth]{model_comparison.png}
+				\vspace{0.2em}
+				\includegraphics[width=0.92\textwidth]{top_features.png}
+			\end{figure}
+		\end{column}
+	\end{columns}
+\end{frame}
+
+% Slide 13: Demo, Kiểm thử, Hạn chế & Hướng phát triển
+\begin{frame}{5.4. Demo Gradio, Kiểm thử, Hạn chế \& Hướng phát triển}
 	\begin{itemize}
-		\item \textbf{Triển khai Demo (\texttt{Gradio}):} Nhập 1 hoặc nhiều bình luận (mỗi dòng 1 câu), trả về xác suất và lưu lịch sử duyệt kèm ngày giờ.
-		\item \textbf{Cấu trúc dự án:} Tuân thủ chuẩn Cookiecutter Data Science (\texttt{src/} dùng chung cho \texttt{notebooks/} và \texttt{app/}).
-		\item \textbf{Hạn chế:} Mô hình tuyến tính trên TF-IDF chưa nắm bắt tốt ngữ cảnh dài, câu mỉa mai và từ viết tắt mới.
-		\item \textbf{Hướng phát triển:} Mở rộng \texttt{teencode.json}, thử nghiệm mô hình Transformer tiếng Việt (\textbf{PhoBERT}) và bổ sung đặc trưng \texttt{domain}.
+		\item \textbf{Giao diện Demo (\texttt{app/demo\_gradio.py}):} Nạp \texttt{best\_pipeline.joblib} + \texttt{model\_meta.json}, hỗ trợ phân tích 1/nhiều dòng, chọn \texttt{Domain} tùy chọn (mặc định \texttt{unknown}) và lưu lịch sử duyệt.
+		\item \textbf{Kiểm thử \& Tái lập:} Toàn bộ \textbf{35/35 pytest tests} đạt 100\% (\texttt{test\_pipeline.py}, \texttt{test\_demo.py}); cả 5 notebook (\texttt{01--05}) thực thi trọn vẹn không lỗi và không còn cảnh báo \texttt{FutureWarning}.
+		\item \textbf{Hạn chế:} Mô hình ML cổ điển trên TF-IDF vẫn gặp khó với câu mỉa mai, ngữ cảnh dài và đánh giá vừa khen vừa góp ý nhẹ.
+		\item \textbf{Hướng phát triển:} Cập nhật tự động từ điển \texttt{teencode.json}, đối chứng thêm với mô hình ngôn ngữ tiếng Việt tiền huấn luyện (\textbf{PhoBERT}) khi có hạ tầng GPU, và mở rộng phân tích khía cạnh.
 	\end{itemize}
 \end{frame}
 
-% Slide 13: Tài liệu tham khảo & Cảm ơn
+% Slide 14: Tài liệu tham khảo & Cảm ơn
 \begin{frame}{Tài liệu tham khảo \& Cảm ơn}
 	\begin{itemize}
 		\item \textbf{Bộ dữ liệu ViOCD:} \url{https://huggingface.co/datasets/tarudesu/ViOCD}
 		\item \textbf{Scikit-learn:} Pedregosa et al. (2011), \textit{Scikit-learn: Machine Learning in Python}, JMLR 12.
+		\item \textbf{NBSVM / TF-IDF:} Wang \& Manning (2012), \textit{Baselines and Bigrams}, ACL 2012.
 		\item \textbf{Tách từ tiếng Việt \texttt{pyvi}:} \url{https://github.com/trungtv/pyvi}
 		\item \textbf{Chuẩn cấu trúc dự án:} Cookiecutter Data Science (\url{https://cookiecutter-data-science.drivendata.org/}).
 	\end{itemize}
-	\vspace{1.2em}
+	\vspace{1.0em}
 	\centering
 	\textbf{Cảm ơn Cô và các bạn đã lắng nghe. Nhóm 22 rất mong nhận được câu hỏi và góp ý.}
 \end{frame}

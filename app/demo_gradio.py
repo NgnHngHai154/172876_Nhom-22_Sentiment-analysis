@@ -1,5 +1,6 @@
-"""Giao diện web demo phát hiện phàn nàn bằng Gradio (gộp 1/nhiều dòng + lịch sử duyệt)."""
+"""Giao diện web demo phát hiện phàn nàn bằng Gradio (gộp 1/nhiều dòng, hỗ trợ domain + lịch sử duyệt)."""
 from datetime import datetime
+import json
 import sys
 from pathlib import Path
 
@@ -11,8 +12,8 @@ import gradio as gr
 import joblib
 import pandas as pd
 
-from src.config import MODEL_DIR, REPORT_DIR
-from src.predict import predict, summarize
+from src.config import BEST_PIPELINE_PATH, META_PATH, MODEL_DIR, REPORT_DIR
+from src.predict import load_threshold, predict, summarize
 
 HISTORY_PATH = REPORT_DIR / "prediction_history.csv"
 HISTORY_COLS = [
@@ -23,9 +24,28 @@ HISTORY_COLS = [
     "P(phàn nàn)",
     "P(không phàn nàn)",
 ]
+DOMAIN_CHOICES = ["Không chọn", "app", "fashion", "cosmetic", "mobile"]
 
-vectorizer = joblib.load(MODEL_DIR / "tfidf_vectorizer.joblib")
-model = joblib.load(MODEL_DIR / "logreg_model.joblib")
+
+def _load_model_artifacts():
+    """Nạp best_pipeline.joblib (ưu tiên) hoặc fallback sang cặp vectorizer + logreg rời."""
+    meta = {}
+    if META_PATH.exists():
+        meta = json.loads(META_PATH.read_text(encoding="utf-8"))
+
+    if BEST_PIPELINE_PATH.exists():
+        loaded_model = joblib.load(BEST_PIPELINE_PATH)
+        loaded_vec = None
+    else:
+        loaded_vec = joblib.load(MODEL_DIR / "tfidf_vectorizer.joblib")
+        loaded_model = joblib.load(MODEL_DIR / "logreg_model.joblib")
+
+    model_name = meta.get("best_model_name", type(loaded_model).__name__)
+    return loaded_model, loaded_vec, model_name, meta
+
+
+model, vectorizer, ACTIVE_MODEL_NAME, MODEL_META = _load_model_artifacts()
+ACTIVE_THRESHOLD = load_threshold()
 
 
 def _read_history_df() -> pd.DataFrame:
@@ -49,17 +69,24 @@ def _format_history_view(df: pd.DataFrame):
     return df.iloc[::-1].reset_index(drop=True), stats
 
 
-def analyze_comments(raw_text: str):
-    """Phân tích 1 hoặc nhiều bình luận (mỗi dòng là 1 bình luận)."""
+def analyze_comments(raw_text: str, domain: str = "Không chọn"):
+    """Phân tích 1 hoặc nhiều bình luận (mỗi dòng là 1 bình luận, domain tùy chọn)."""
     lines = [ln.strip() for ln in (raw_text or "").splitlines() if ln.strip()]
     if not lines:
         return [], {}, [], "Vui lòng nhập ít nhất 1 bình luận."
-    results = predict(lines, model, vectorizer)
+    dom_arg = domain if (domain and str(domain).strip() and domain != "Không chọn") else "unknown"
+    results = predict(lines, model, vectorizer=vectorizer, domains=dom_arg)
     table = [
         [r["text"], r["label_name"], r["p_complaint"], r["p_no_complaint"]]
         for r in results
     ]
-    return table, summarize(results), results, f"Đã phân tích {len(results)} bình luận. Bấm 'Lưu vào lịch sử' để lưu."
+    dom_note = f" (domain={dom_arg})" if dom_arg != "unknown" else ""
+    return (
+        table,
+        summarize(results),
+        results,
+        f"Đã phân tích {len(results)} bình luận{dom_note}. Bấm 'Lưu vào lịch sử' để lưu.",
+    )
 
 
 def save_to_history(latest_results):
@@ -104,15 +131,27 @@ def clear_history():
 
 
 with gr.Blocks(title="Phát hiện phàn nàn - Nhóm 22 IT3190") as demo:
-    gr.Markdown("# Phát hiện phàn nàn trong đánh giá TMĐT tiếng Việt (Nhóm 22 - IT3190)")
+    gr.Markdown(
+        f"# Phát hiện phàn nàn trong đánh giá TMĐT tiếng Việt (Nhóm 22 - IT3190)\n"
+        f"*Mô hình đang dùng (`best_model_name`): `{ACTIVE_MODEL_NAME}` | "
+        f"Ngưỡng phân loại (`best_threshold`): `{ACTIVE_THRESHOLD}`*"
+    )
     latest_state = gr.State([])
 
     with gr.Tab("Phân tích bình luận"):
-        inp = gr.Textbox(
-            lines=6,
-            label="Nhập 1 hoặc nhiều bình luận (mỗi dòng là 1 bình luận)",
-            placeholder="Ví dụ:\nSản phẩm đẹp, đóng gói cẩn thận ❤️\nGiao sai màu, shop ko rep 😡",
-        )
+        with gr.Row():
+            inp = gr.Textbox(
+                lines=6,
+                scale=4,
+                label="Nhập 1 hoặc nhiều bình luận (mỗi dòng là 1 bình luận)",
+                placeholder="Ví dụ:\nSản phẩm đẹp, đóng gói cẩn thận ❤️\nGiao sai màu, shop ko rep 😡",
+            )
+            domain_inp = gr.Dropdown(
+                choices=DOMAIN_CHOICES,
+                value="Không chọn",
+                scale=1,
+                label="Lĩnh vực (Domain - tùy chọn)",
+            )
         with gr.Row():
             btn_analyze = gr.Button("Phân tích", variant="primary")
             btn_save = gr.Button("Lưu vào lịch sử")
@@ -134,7 +173,7 @@ with gr.Blocks(title="Phát hiện phàn nàn - Nhóm 22 IT3190") as demo:
 
     btn_analyze.click(
         analyze_comments,
-        inputs=inp,
+        inputs=[inp, domain_inp],
         outputs=[out_table, out_summary, latest_state, status_msg],
     )
     btn_save.click(

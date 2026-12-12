@@ -1,0 +1,73 @@
+{
+  "best_model_name": "VotingEnsemble (CalSVC + LR + CalRidge)",
+  "feature_config": {
+    "branches": "word+char+meta+domain",
+    "word_ngram_range": [
+      1,
+      2
+    ],
+    "word_max_features": 25000,
+    "char_ngram_range": [
+      3,
+      5
+    ],
+    "char_max_features": 40000,
+    "transformer_weights": {
+      "word": 1.0,
+      "char": 0.8,
+      "meta": 0.1,
+      "domain": 0.35
+    },
+    "use_meta": true,
+    "use_domain": true,
+    "use_nb_weights": false
+  },
+  "uses_domain": true,
+  "best_params": {
+    "estimators": [
+      "CalSVC(C=0.4)",
+      "LR(alpha=0.2)",
+      "CalRidge(alpha=1.2)"
+    ],
+    "weights": [
+      2,
+      1,
+      1
+    ]
+  },
+  "best_cv_f1": 0.9169,
+  "best_cv_accuracy": 0.9093,
+  "best_cv_f1_macro": 0.9086,
+  "val_best_f1": 0.9279,
+  "best_threshold": 0.55,
+  "test_metrics": {
+    "accuracy": 0.9162,
+    "precision_1": 0.9003,
+    "recall_1": 0.9391,
+    "f1_1": 0.9193,
+    "f1_macro": 0.9161,
+    "default_threshold_0_5": {
+      "test_accuracy": 0.9126,
+      "test_precision_1": 0.8915,
+      "test_recall_1": 0.9427,
+      "test_f1_1": 0.9164,
+      "test_f1_macro": 0.9124
+    },
+    "domain_unknown_at_inference": {
+      "test_accuracy": 0.9126,
+      "test_precision_1": 0.911,
+      "test_recall_1": 0.9176,
+      "test_f1_1": 0.9143,
+      "test_f1_macro": 0.9125
+    }
+  },
+  "n_features": 37896,
+  "vocab_size": 25000,
+  "split_counts": {
+    "train_dd": 4136,
+    "val_dd": 544,
+    "test_dd": 549
+  },
+  "cv_splits": 5,
+  "random_state": 42
+}

@@ -1,0 +1,23 @@
+﻿group,experiment,features,uses_domain,threshold,cv_accuracy,cv_precision_1,cv_recall_1,cv_f1_1,cv_f1_macro,test_accuracy,test_precision_1,test_recall_1,test_f1_1,test_f1_macro,fit_time_s
+historical_reported,MultinomialNB (historical),"word_tfidf(1-2, 12k)",False,0.5,,,,0.8782,,,,,0.8714,,
+historical_reported,LinearSVC (historical),"word_tfidf(1-2, 12k)",False,0.5,,,,0.9108,,,,,0.9172,,
+historical_reported,LogisticRegression tuned (historical),"word_tfidf(1-2, 12k)",False,0.5,,,,0.9101,,0.9144,,,0.9185,,
+reproduced_nb04,MultinomialNB (04_eval on-disk),"word_tfidf(1-2, 12k)",False,0.5,,,,0.8782,,0.867,,,0.8744,0.8666,
+reproduced_nb04,LogisticRegression tuned (04_eval on-disk),"word_tfidf(1-2, 12k)",False,0.5,,,,0.9101,,0.9089,0.8829,0.9462,0.9135,0.9087,
+reproduced_nb04,LinearSVC (04_eval on-disk),"word_tfidf(1-2, 12k)",False,0.5,,,,0.9108,,0.9144,,,0.9191,0.9141,
+rerun_baseline,MultinomialNB (re-run),"word_tfidf(1-2, 12k)",False,0.5,0.8634,0.8429,0.9179,0.8787,0.8611,0.8634,0.8355,0.9104,0.8714,0.8629,0.609
+rerun_baseline,LinearSVC (re-run),"word_tfidf(1-2, 12k)",False,0.5,0.9026,0.8949,0.9287,0.9114,0.9016,0.9162,0.8896,0.9534,0.9204,0.916,0.56
+rerun_baseline,LogisticRegression (re-run),"word_tfidf(1-2, 12k)",False,0.5,0.8992,0.8899,0.9282,0.9085,0.8981,0.9162,0.8923,0.9498,0.9201,0.916,0.619
+classical_candidates,VotingEnsemble (CalSVC + LR + CalRidge),word+char+meta+domain,True,0.5,0.9093,0.9064,0.9278,0.9169,0.9086,0.9126,0.8915,0.9427,0.9164,0.9124,2.529
+classical_candidates,"CalibratedLinearSVC (C=0.45, multi-view)",word+char+meta+domain,True,0.5,0.9091,0.9063,0.9273,0.9166,0.9083,0.9162,0.8949,0.9462,0.9199,0.916,1.668
+classical_candidates,VotingEnsemble4 (CalSVC + LR + SGD + CalRidge),word+char+meta+domain,True,0.5,0.9084,0.9045,0.9282,0.9161,0.9076,0.9144,0.8946,0.9427,0.918,0.9142,3.125
+classical_candidates,"LogisticRegression (alpha=0.3, multi-view)",word+char+meta+domain,True,0.5,0.9069,0.9018,0.9287,0.9149,0.9061,0.9144,0.8946,0.9427,0.918,0.9142,1.569
+classical_candidates,"CalibratedRidge (alpha=0.8, multi-view)",word+char+meta+domain,True,0.5,0.9067,0.9038,0.9255,0.9145,0.9059,0.9199,0.8983,0.9498,0.9233,0.9197,1.969
+classical_candidates,StackingEnsemble (CalSVC+LR+SGD+CalRidge->LR),word+char+meta+domain,True,0.5,0.9062,0.9035,0.9251,0.9141,0.9054,0.9144,0.8946,0.9427,0.918,0.9142,10.843
+classical_candidates,"VotingEnsemble (No-Domain, word+char+meta)",word+char+meta,False,0.5,0.904,0.8995,0.9255,0.9122,0.9031,0.918,0.898,0.9462,0.9215,0.9179,2.998
+classical_candidates,"SGDClassifier (modified_huber, multi-view)",word+char+meta+domain,True,0.5,0.9023,0.8984,0.9237,0.9107,0.9014,0.9107,0.8885,0.9427,0.9148,0.9105,1.394
+classical_candidates,NB-Weighted CalibratedSVC (TF-IDF NB),nb(word+char)+meta+domain,True,0.5,0.8968,0.8949,0.9166,0.9055,0.8958,0.9107,0.8966,0.9319,0.9139,0.9106,1.732
+classical_candidates,NB-Weighted LogisticRegression (TF-IDF NB),nb(word+char)+meta+domain,True,0.5,0.8897,0.8834,0.917,0.8997,0.8886,0.8962,0.8776,0.9247,0.9005,0.896,1.552
+classical_candidates,ComplementNB (word+char+meta+domain),word+char+meta+domain,True,0.5,0.854,0.8446,0.8937,0.8683,0.8522,0.8597,0.8459,0.8853,0.8651,0.8595,1.46
+winner_tuned_threshold,VotingEnsemble (CalSVC + LR + CalRidge) (tuned th=0.55),word+char+meta+domain,True,0.55,0.9093,0.9064,0.9278,0.9169,0.9086,0.9162,0.9003,0.9391,0.9193,0.9161,2.529
+winner_domain_unknown_inference,"VotingEnsemble (CalSVC + LR + CalRidge) (domain='unknown', th=0.55)",word+char+meta (domain masked),False,0.55,0.9093,0.9064,0.9278,0.9169,0.9086,0.9126,0.911,0.9176,0.9143,0.9125,2.529

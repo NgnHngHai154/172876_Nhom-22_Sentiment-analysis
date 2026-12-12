@@ -1,0 +1,11 @@
+﻿feature_set,model,uses_domain,cv_accuracy,cv_precision_1,cv_recall_1,cv_f1_1,cv_f1_macro,fit_time_s
+word+char+meta+domain,CalibratedSVC(C=0.45),True,0.9091,0.9063,0.9273,0.9166,0.9083,1.709
+word+char+domain,CalibratedSVC(C=0.45),True,0.9084,0.9055,0.9269,0.916,0.9076,1.349
+word+char+meta+domain,LogisticRegression(alpha=0.3),True,0.9069,0.9018,0.9287,0.9149,0.9061,1.525
+word+char+domain,LogisticRegression(alpha=0.3),True,0.9064,0.9014,0.9282,0.9145,0.9056,1.21
+word+char,CalibratedSVC(C=0.45),False,0.9033,0.8991,0.9246,0.9116,0.9024,1.28
+word+char+meta,CalibratedSVC(C=0.45),False,0.9023,0.8983,0.9237,0.9107,0.9014,1.693
+word_only,LogisticRegression(alpha=0.3),False,0.8997,0.8847,0.9363,0.9097,0.8984,0.574
+word+char,LogisticRegression(alpha=0.3),False,0.8999,0.8919,0.9269,0.909,0.8989,1.14
+word_only,CalibratedSVC(C=0.45),False,0.8997,0.8927,0.9255,0.9087,0.8986,0.468
+word+char+meta,LogisticRegression(alpha=0.3),False,0.8997,0.8919,0.9264,0.9087,0.8986,1.573
