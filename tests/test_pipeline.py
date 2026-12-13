@@ -151,6 +151,18 @@ def test_preprocess_preserves_qua(raw_text: str):
 
 
 @pytest.mark.parametrize(
+    "raw_text, expected",
+    [
+        ("slither.io", "slither.io"),
+        ("mở slither.io.", "mở slither.io ."),
+        ("phiên bản 1.2", "phiên bản 1.2"),
+    ],
+)
+def test_preprocess_preserves_internal_periods(raw_text: str, expected: str):
+    assert preprocess(raw_text) == expected
+
+
+@pytest.mark.parametrize(
     "raw_text, expected_token, forbidden_suffix",
     [
         ("nhĩ ❤️", "emo_pos", "nhĩ_emo_pos"),

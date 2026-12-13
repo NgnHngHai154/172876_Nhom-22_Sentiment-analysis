@@ -69,7 +69,7 @@ ACCENTED_REPEAT_RE = re.compile(
 )
 PUNCT_REPEAT_RE = re.compile(r"([!?.,])\1+")
 PUNCT_SPACE_RE = re.compile(r"([,;:!?()])")
-DOT_SPACE_RE = re.compile(r"(?<!\d)\.|\.(?!\d)")
+DOT_SPACE_RE = re.compile(r"(?<!\w)\.|\.(?!\w)")
 
 SPECIAL_TOKENS = {
     "star_1", "star_2", "star_3", "star_4", "star_5",
