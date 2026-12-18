@@ -215,3 +215,113 @@ def plot_top_features(
     pos_list = list(zip(names[top_pos_idx][::-1], np.round(coefs[top_pos_idx][::-1], 3)))
     neg_list = list(zip(names[top_neg_idx], np.round(coefs[top_neg_idx], 3)))
     return pos_list, neg_list
+
+
+def bootstrap_ci(
+    y_true,
+    y_prob,
+    threshold: float = 0.55,
+    n_boot: int = 2000,
+    seed: int = 42,
+):
+    """Tính khoảng tin cậy 95% (Bootstrap percentile) trên tập đánh giá."""
+    y_arr = np.asarray(y_true, dtype=int)
+    p_arr = np.asarray(y_prob, dtype=float)
+    y_pred = (p_arr >= threshold).astype(int)
+    rng = np.random.default_rng(seed)
+    n = len(y_arr)
+
+    accs, f1_1s, f1_macros = [], [], []
+    for _ in range(n_boot):
+        idx = rng.integers(0, n, size=n)
+        yt, yp = y_arr[idx], y_pred[idx]
+        accs.append(accuracy_score(yt, yp))
+        f1_1s.append(f1_score(yt, yp, pos_label=1, zero_division=0))
+        f1_macros.append(f1_score(yt, yp, average="macro", zero_division=0))
+
+    def _ci(vals):
+        lo, hi = np.percentile(vals, [2.5, 97.5])
+        return [round(float(lo), 4), round(float(hi), 4)]
+
+    return {
+        "n_boot": int(n_boot),
+        "accuracy_ci95": _ci(accs),
+        "f1_1_ci95": _ci(f1_1s),
+        "f1_macro_ci95": _ci(f1_macros),
+    }
+
+
+def evaluate_by_domain(model, df_test, threshold: float = 0.55):
+    """Thống kê kết quả chi tiết trên từng domain trong tập test."""
+    import pandas as pd
+
+    probs = get_positive_scores(model, df_test)
+    preds = (probs >= threshold).astype(int)
+    work = df_test[["domain", "label"]].copy()
+    work["y_pred"] = preds
+
+    rows = []
+    for dom, grp in work.groupby("domain"):
+        yt = grp["label"].astype(int).values
+        yp = grp["y_pred"].astype(int).values
+        rows.append({
+            "domain": str(dom),
+            "n": int(len(grp)),
+            "complaint_rate": round(float(yt.mean()), 4),
+            "accuracy": round(float(accuracy_score(yt, yp)), 4),
+            "precision_1": round(float(precision_score(yt, yp, pos_label=1, zero_division=0)), 4),
+            "recall_1": round(float(recall_score(yt, yp, pos_label=1, zero_division=0)), 4),
+            "f1_1": round(float(f1_score(yt, yp, pos_label=1, zero_division=0)), 4),
+            "f1_macro": round(float(f1_score(yt, yp, average="macro", zero_division=0)), 4),
+        })
+    return pd.DataFrame(rows).sort_values("n", ascending=False).reset_index(drop=True)
+
+
+def plot_learning_curve(
+    estimator,
+    X,
+    y,
+    cv=5,
+    show_plot: bool = True,
+    save_path: Path = None,
+):
+    """Vẽ Learning Curve (Train F1 vs CV F1 theo kích thước tập huấn luyện)."""
+    from sklearn.model_selection import learning_curve
+
+    sizes, tr_scores, va_scores = learning_curve(
+        estimator,
+        X,
+        y,
+        cv=cv,
+        scoring="f1",
+        train_sizes=np.linspace(0.2, 1.0, 5),
+        n_jobs=-1,
+    )
+    tr_mean, tr_std = tr_scores.mean(axis=1), tr_scores.std(axis=1)
+    va_mean, va_std = va_scores.mean(axis=1), va_scores.std(axis=1)
+
+    fig, ax = plt.subplots(figsize=(7, 4.2))
+    ax.plot(sizes, tr_mean, marker="o", color="#4C78A8", label="Train F1(1)")
+    ax.fill_between(sizes, tr_mean - tr_std, tr_mean + tr_std, alpha=0.15, color="#4C78A8")
+    ax.plot(sizes, va_mean, marker="s", color="#E45756", label="CV 5-fold F1(1)")
+    ax.fill_between(sizes, va_mean - va_std, va_mean + va_std, alpha=0.15, color="#E45756")
+    ax.set_title("Learning Curve (VotingEnsemble trên train_dd)")
+    ax.set_xlabel("Số mẫu huấn luyện")
+    ax.set_ylabel("F1-score lớp 1 (Phàn nàn)")
+    ax.set_ylim(0.84, 1.01)
+    ax.grid(alpha=0.3)
+    ax.legend(frameon=False)
+    plt.tight_layout()
+    if save_path is not None:
+        Path(save_path).parent.mkdir(parents=True, exist_ok=True)
+        plt.savefig(save_path, dpi=200, bbox_inches="tight")
+    if show_plot:
+        plt.show()
+    else:
+        plt.close(fig)
+    return {
+        "train_sizes": [int(s) for s in sizes],
+        "train_f1_mean": [round(float(v), 4) for v in tr_mean],
+        "cv_f1_mean": [round(float(v), 4) for v in va_mean],
+        "cv_f1_std": [round(float(v), 4) for v in va_std],
+    }

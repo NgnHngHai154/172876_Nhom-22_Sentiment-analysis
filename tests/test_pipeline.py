@@ -547,3 +547,10 @@ def test_saved_artifacts_and_benchmark_gates():
     assert exp_path.exists(), "Missing reports/experiment_comparison.csv"
     exp_df = pd.read_csv(exp_path)
     assert not exp_df.empty
+    cand_rows = exp_df[exp_df["group"] == "classical_candidates"]
+    assert cand_rows["cv_f1_1"].astype(str).str.contains("±").all()
+    assert (config.REPORT_DIR / "train_oof_errors.csv").exists()
+    assert (config.FIG_DIR / "learning_curve.png").exists()
+    assert "best_cv_f1_std" in meta
+    assert "bootstrap_ci_95" in meta["test_metrics"]
+    assert "by_domain" in meta["test_metrics"]

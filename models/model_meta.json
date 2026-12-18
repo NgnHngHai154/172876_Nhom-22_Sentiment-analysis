@@ -36,8 +36,11 @@
     ]
   },
   "best_cv_f1": 0.9169,
+  "best_cv_f1_std": 0.0098,
   "best_cv_accuracy": 0.9093,
+  "best_cv_accuracy_std": 0.0109,
   "best_cv_f1_macro": 0.9086,
+  "best_cv_f1_macro_std": 0.0111,
   "val_best_f1": 0.9279,
   "best_threshold": 0.55,
   "test_metrics": {
@@ -46,6 +49,63 @@
     "recall_1": 0.9391,
     "f1_1": 0.9193,
     "f1_macro": 0.9161,
+    "bootstrap_ci_95": {
+      "n_boot": 2000,
+      "accuracy_ci95": [
+        0.8944,
+        0.9399
+      ],
+      "f1_1_ci95": [
+        0.8956,
+        0.9418
+      ],
+      "f1_macro_ci95": [
+        0.8936,
+        0.9395
+      ]
+    },
+    "by_domain": [
+      {
+        "domain": "app",
+        "n": 194,
+        "complaint_rate": 0.732,
+        "accuracy": 0.8918,
+        "precision_1": 0.8954,
+        "recall_1": 0.9648,
+        "f1_1": 0.9288,
+        "f1_macro": 0.8515
+      },
+      {
+        "domain": "fashion",
+        "n": 159,
+        "complaint_rate": 0.4403,
+        "accuracy": 0.9245,
+        "precision_1": 0.9028,
+        "recall_1": 0.9286,
+        "f1_1": 0.9155,
+        "f1_macro": 0.9237
+      },
+      {
+        "domain": "cosmetic",
+        "n": 150,
+        "complaint_rate": 0.36,
+        "accuracy": 0.92,
+        "precision_1": 0.8889,
+        "recall_1": 0.8889,
+        "f1_1": 0.8889,
+        "f1_macro": 0.9132
+      },
+      {
+        "domain": "mobile",
+        "n": 46,
+        "complaint_rate": 0.2826,
+        "accuracy": 0.9783,
+        "precision_1": 1.0,
+        "recall_1": 0.9231,
+        "f1_1": 0.96,
+        "f1_macro": 0.9725
+      }
+    ],
     "default_threshold_0_5": {
       "test_accuracy": 0.9126,
       "test_precision_1": 0.8915,

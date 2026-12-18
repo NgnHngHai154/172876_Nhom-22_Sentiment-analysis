@@ -156,22 +156,22 @@ Tổng hợp đối chiếu giữa mốc lịch sử ban đầu, kết quả tá
 | Tái lập `04_eval` | `MultinomialNB (04_eval)` | `word_tfidf(1-2, 12k)` | — | 0.8782 | 0.8670 | 0.8744 |
 | Tái lập `04_eval` | `LogisticRegression tuned (04_eval)` | `word_tfidf(1-2, 12k)` | — | 0.9101 | 0.9089 | 0.9135 |
 | Tái lập `04_eval` | `LinearSVC (04_eval)` | `word_tfidf(1-2, 12k)` | — | 0.9108 | 0.9144 | 0.9191 |
-| Baseline chạy lại | `MultinomialNB (re-run)` | `word_tfidf(1-2, 12k)` | 0.8634 | 0.8787 | 0.8634 | 0.8714 |
-| Baseline chạy lại | `LogisticRegression (re-run)` | `word_tfidf(1-2, 12k)` | 0.8992 | 0.9085 | 0.9162 | 0.9201 |
-| Baseline chạy lại | `LinearSVC (re-run)` | `word_tfidf(1-2, 12k)` | 0.9026 | 0.9114 | 0.9162 | 0.9204 |
-| Ứng viên đề xuất | `ComplementNB` | `word+char+meta+domain` | 0.8540 | 0.8683 | 0.8597 | 0.8651 |
-| Ứng viên đề xuất | `NB-Weighted LogisticRegression` | `nb(word+char)+meta+domain` | 0.8897 | 0.8997 | 0.8962 | 0.9005 |
-| Ứng viên đề xuất | `NB-Weighted CalibratedSVC` | `nb(word+char)+meta+domain` | 0.8968 | 0.9055 | 0.9107 | 0.9139 |
-| Ứng viên đề xuất | `SGDClassifier (modified_huber)` | `word+char+meta+domain` | 0.9023 | 0.9107 | 0.9107 | 0.9148 |
-| Ứng viên đề xuất | `VotingEnsemble (No-Domain)` | `word+char+meta` | 0.9040 | 0.9122 | 0.9180 | 0.9215 |
-| Ứng viên đề xuất | `StackingEnsemble` | `word+char+meta+domain` | 0.9062 | 0.9141 | 0.9144 | 0.9180 |
-| Ứng viên đề xuất | `CalibratedRidge (alpha=0.8)` | `word+char+meta+domain` | 0.9067 | 0.9145 | 0.9199 | 0.9233 |
-| Ứng viên đề xuất | `LogisticRegression (alpha=0.3)` | `word+char+meta+domain` | 0.9069 | 0.9149 | 0.9144 | 0.9180 |
-| Ứng viên đề xuất | `VotingEnsemble4` | `word+char+meta+domain` | 0.9084 | 0.9161 | 0.9144 | 0.9180 |
-| Ứng viên đề xuất | `CalibratedLinearSVC (C=0.45)` | `word+char+meta+domain` | 0.9091 | 0.9166 | 0.9162 | 0.9199 |
-| **Mô hình chọn (`th=0.50`)** | **`VotingEnsemble (CalSVC + LR + CalRidge)`** | `word+char+meta+domain` | **0.9093** | **0.9169** | 0.9126 | 0.9164 |
-| **Mô hình chọn (`th=0.55`, Val)** | **`VotingEnsemble (CalSVC + LR + CalRidge)`** | `word+char+meta+domain` | **0.9093** | **0.9169** | **0.9162** | **0.9193** |
-| **Kiểm chứng ẩn Domain (`th=0.55`)** | **`VotingEnsemble` (`domain='unknown'`)** | `word+char+meta` (masked) | **0.9093** | **0.9169** | 0.9126 | 0.9143 |
+| Baseline chạy lại | `MultinomialNB (re-run)` | `word_tfidf(1-2, 12k)` | 0.8634 ± 0.0122 | 0.8787 ± 0.0105 | 0.8634 | 0.8714 |
+| Baseline chạy lại | `LogisticRegression (re-run)` | `word_tfidf(1-2, 12k)` | 0.8992 ± 0.0101 | 0.9085 ± 0.0086 | 0.9162 | 0.9201 |
+| Baseline chạy lại | `LinearSVC (re-run)` | `word_tfidf(1-2, 12k)` | 0.9026 ± 0.0096 | 0.9114 ± 0.0079 | 0.9162 | 0.9204 |
+| Ứng viên đề xuất | `ComplementNB` | `word+char+meta+domain` | 0.8540 ± 0.0120 | 0.8683 ± 0.0108 | 0.8597 | 0.8651 |
+| Ứng viên đề xuất | `NB-Weighted LogisticRegression` | `nb(word+char)+meta+domain` | 0.8897 ± 0.0156 | 0.8997 ± 0.0134 | 0.8962 | 0.9005 |
+| Ứng viên đề xuất | `NB-Weighted CalibratedSVC` | `nb(word+char)+meta+domain` | 0.8968 ± 0.0127 | 0.9055 ± 0.0107 | 0.9107 | 0.9139 |
+| Ứng viên đề xuất | `SGDClassifier (modified_huber)` | `word+char+meta+domain` | 0.9023 ± 0.0110 | 0.9107 ± 0.0093 | 0.9107 | 0.9148 |
+| Ứng viên đề xuất | `VotingEnsemble (No-Domain)` | `word+char+meta` | 0.9040 ± 0.0107 | 0.9122 ± 0.0097 | 0.9180 | 0.9215 |
+| Ứng viên đề xuất | `StackingEnsemble` | `word+char+meta+domain` | 0.9062 ± 0.0116 | 0.9141 ± 0.0102 | 0.9144 | 0.9180 |
+| Ứng viên đề xuất | `CalibratedRidge (alpha=0.8)` | `word+char+meta+domain` | 0.9067 ± 0.0083 | 0.9145 ± 0.0075 | 0.9199 | 0.9233 |
+| Ứng viên đề xuất | `LogisticRegression (alpha=0.3)` | `word+char+meta+domain` | 0.9069 ± 0.0119 | 0.9149 ± 0.0108 | 0.9144 | 0.9180 |
+| Ứng viên đề xuất | `VotingEnsemble4` | `word+char+meta+domain` | 0.9084 ± 0.0121 | 0.9161 ± 0.0109 | 0.9144 | 0.9180 |
+| Ứng viên đề xuất | `CalibratedLinearSVC (C=0.45)` | `word+char+meta+domain` | 0.9091 ± 0.0115 | 0.9166 ± 0.0105 | 0.9162 | 0.9199 |
+| **Mô hình chọn (`th=0.50`)** | **`VotingEnsemble (CalSVC + LR + CalRidge)`** | `word+char+meta+domain` | **0.9093 ± 0.0109** | **0.9169 ± 0.0098** | 0.9126 | 0.9164 |
+| **Mô hình chọn (`th=0.55`, Val)** | **`VotingEnsemble (CalSVC + LR + CalRidge)`** | `word+char+meta+domain` | **0.9093 ± 0.0109** | **0.9169 ± 0.0098** | **0.9162** | **0.9193** |
+| **Kiểm chứng ẩn Domain (`th=0.55`)** | **`VotingEnsemble` (`domain='unknown'`)** | `word+char+meta` (masked) | **0.9093 ± 0.0109** | **0.9169 ± 0.0098** | 0.9126 | 0.9143 |
 
 - **Tính trung thực chống rò rỉ khi chọn mô hình:** Mặc dù `CalibratedRidge (alpha=0.8)` đạt `Test F1(1) = 0.9233` (và `VotingEnsemble No-Domain` đạt `0.9215`), nhóm **không chọn lại mô hình theo kết quả tập Test** để tránh rò rỉ lựa chọn trên Test (*test-set selection leakage*). Tiêu chí lựa chọn được khóa chặt trên **5-fold CV `F1(1)` trên `train_dd`**, nơi **`VotingEnsemble (CalSVC(C=0.4) + LR(alpha=0.2) + CalRidge(alpha=1.2))` (trọng số `[2, 1, 1]`)** đạt điểm cao nhất (**`CV F1(1) = 0.9169`**, `CV Accuracy = 0.9093`, `CV F1-macro = 0.9086`), vượt tất cả các mốc baseline lịch sử (`0.9108`) và tái lập (`0.9108`).
 - **Tác động của làm sạch tiền xử lý:** Khi chạy lại 3 baseline cũ trên dữ liệu sau khi sửa lỗi `teencode.json` và giữ token đặc biệt, `LinearSVC` và `LogisticRegression` đều tăng điểm Test F1(1) lên `0.9204` và `0.9201` (so với `0.9191` và `0.9135` ở `04_eval` cũ).
@@ -182,14 +182,28 @@ Tổng hợp đối chiếu giữa mốc lịch sử ban đầu, kết quả tá
   - `threshold = 0.50`: Recall(1) = `0.9468`, Precision(1) = `0.9051`, F1(1) = `0.9255`, Accuracy = `0.9210`
   - **`threshold = 0.55` (tối ưu F1 lớp 1):** Recall(1) = `0.9362`, Precision(1) = `0.9199`, **Val F1(1) = `0.9279`**, Accuracy = `0.9246`
 - **Kết quả đánh giá cuối cùng trên `test_dd` (`549` mẫu, `threshold = 0.55`):**
-  - **Accuracy:** `0.9162` | **F1-macro:** `0.9161`
+  - **Accuracy:** `0.9162` (95% Bootstrap CI: `[0.8944, 0.9399]`) | **F1-macro:** `0.9161` (95% CI: `[0.8936, 0.9395]`)
   - **Lớp 0 (Không phàn nàn):** Precision = `0.9341`, Recall = `0.8926`, F1 = `0.9129` (`270` mẫu)
-  - **Lớp 1 (Phàn nàn):** Precision = `0.9003`, **Recall = `0.9391`**, **F1 = `0.9193`** (`279` mẫu)
+  - **Lớp 1 (Phàn nàn):** Precision = `0.9003`, **Recall = `0.9391`**, **F1 = `0.9193`** (95% CI: `[0.8956, 0.9418]`, `279` mẫu)
   - **Confusion Matrix:** `[[241, 29], [17, 262]]` — tổng **`46`** mẫu sai (`29` False Positive, `17` False Negative).
-  - **Kiểm chứng suy luận không có thông tin lĩnh vực (`domain="unknown"`):** Test Accuracy = `0.9126`, Precision(1) = `0.9110`, Recall(1) = `0.9176`, F1(1) = `0.9143`, F1-macro = `0.9125` — cho thấy mô hình vẫn giữ độ ổn định cao khi người dùng không chọn `Domain`.
-- **Phân tích lỗi (`reports/error_analysis.csv` — `46` mẫu):**
-  - Theo domain: `app` `21` lỗi (`16 FP, 5 FN`), `fashion` `12` lỗi (`7 FP, 5 FN`), `cosmetic` `12` lỗi (`6 FP, 6 FN`), `mobile` `1` lỗi (`0 FP, 1 FN`).
-  - Dạng lỗi phổ biến: bình luận khen nhưng có cấu trúc hỏi/nhắc nhẹ (*"quần đẹp nhưng 1m6 mặc hơi ngắn"*, *"thi thật có dạng như này hay khác vậy"* → `FP`), hoặc câu vừa khen vừa chê tinh tế / sai chính tả nặng (*"van con gàu"*, *"rất tuyệt, nên thêm dịch nghĩa..."* → `FN`).
+  - **Learning Curve (`reports/figures/learning_curve.png`):** Đường `CV 5-fold F1(1)` tăng đều từ `20%` đến `100%` tập `train_dd` và tiệm cận ổn định ở `0.9169 ± 0.0098`, cho thấy mô hình tổng quát hóa tốt, không bị overfitting nghiêm trọng.
+
+### 6.4. Ảnh hưởng của `domain` & Phân tích lỗi trên Train OOF / Test
+- **Ảnh hưởng của `domain` khi huấn luyện & suy luận:**
+  - Trên `5-fold CV`: thêm nhánh `domain` giúp `VotingEnsemble` tăng từ `0.9122 ± 0.0097` (`No-Domain`) lên **`0.9169 ± 0.0098`** (**+0.47% F1**).
+  - Khi suy luận trên Test nếu che `domain` (`domain='unknown'`): `Accuracy` đạt `0.9126`, `F1(1)` đạt `0.9143` (giảm `0.50%` so với có `domain` `0.9193`), chứng tỏ mô hình tận dụng tốt thông tin ngành hàng nhưng vẫn hoạt động ổn định khi thiếu `domain`.
+- **Hiệu năng theo từng `domain` trên `test_dd` (`threshold = 0.55`):**
+
+| Domain | Số mẫu | Tỉ lệ phàn nàn | Accuracy | Precision(1) | Recall(1) | F1(1) | F1-macro |
+|---|---|---|---|---|---|---|---|
+| `app` | 194 | 73.20% | 0.8918 | 0.8954 | 0.9648 | 0.9288 | 0.8515 |
+| `fashion` | 159 | 44.03% | 0.9245 | 0.9028 | 0.9286 | 0.9155 | 0.9237 |
+| `cosmetic` | 150 | 36.00% | 0.9200 | 0.8889 | 0.8889 | 0.8889 | 0.9132 |
+| `mobile` | 46 | 28.26% | 0.9783 | 1.0000 | 0.9231 | 0.9600 | 0.9725 |
+
+- **Phân tích lỗi trên Train Out-of-Fold (`reports/train_oof_errors.csv` — `398 / 4,136` mẫu) & Test (`reports/error_analysis.csv` — `46 / 549` mẫu):**
+  - Danh sách các mẫu dự đoán sai của mô hình cuối cùng trên tập `train` (5-fold Out-of-Fold: `204 FP, 194 FN`) đã được xuất ra `reports/train_oof_errors.csv` để rà soát các bình luận nghi ngờ nhiễu nhãn.
+  - Trên Test (`46` mẫu sai): `app` `21` lỗi (`16 FP, 5 FN`), `fashion` `12` lỗi (`7 FP, 5 FN`), `cosmetic` `12` lỗi (`6 FP, 6 FN`), `mobile` `1` lỗi (`0 FP, 1 FN`). Dạng lỗi phổ biến là bình luận khen kèm hỏi/nhắc nhẹ (`FP`) hoặc vừa khen vừa chê tinh tế / sai chính tả nặng (`FN`).
 - **Diễn giải trọng số (`reports/figures/top_features.png`):**
   - Kéo về lớp **Phàn nàn (1):** `hơi`, `nhưng`, `không`, `tệ`, `bị`, `không được`, `sai`, `mỏng`, `[meta] log_word_count`, `không đúng`, `không giống`, `[char] kh`.
   - Kéo về lớp **Không phàn nàn (0):** `đẹp`, `không bị`, `bạn`, `các bạn`, `biết`, `hay`, `rất`, `tốt`, `[char] đẹ`, `[char] đẹp`.
