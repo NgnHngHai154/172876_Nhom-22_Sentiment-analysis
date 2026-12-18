@@ -63,25 +63,24 @@ Thay vì chỉ dùng `TfidfVectorizer` 1 nhánh và `LogisticRegression` đơn l
 - **Bảng Ablation trên `train_dd` (`StratifiedKFold=5`, `CalibratedSVC`):**
   - Chỉ dùng `word_only` đạt CV F1(1) = **`0.9087`**.
   - Bổ sung `char_wb` (`word+char`) tăng lên **`0.9116`** (+0.29%); riêng `word+char+meta` đạt **`0.9107`** còn `word+char+domain` đạt **`0.9160`**.
-  - Khi kết hợp đầy đủ `word+char+meta+domain`, CV F1(1) tăng lên **`0.9166`**, và với **`VotingEnsemble`** đạt đỉnh **`0.9169`** (`CV Accuracy = 0.9093`).
+  - Khi kết hợp đầy đủ `word+char+meta+domain`, CV F1(1) tăng lên **`0.9166 ± 0.0105`**, và với **`VotingEnsemble`** đạt đỉnh **`0.9169 ± 0.0098`** (`CV Accuracy = 0.9093 ± 0.0109`).
 - **Tối ưu ngưỡng quyết định trên `val_dd` (`544` mẫu, biểu đồ bên phải):**
   - Ngưỡng mặc định `0.50` đạt Val F1(1) = `0.9255`; ngưỡng **`0.55`** đạt đỉnh **Val F1(1) = `0.9279`** (`Recall = 0.9362`, `Precision = 0.9199`), cân bằng tốt giữa hạn chế bỏ sót phàn nàn (`FN`) và tránh báo nhầm (`FP`).
 
 ## Slide 11 — Đánh giá trên tập Test & Phân tích lỗi (9:15 – 10:30 | ~1 phút 15 giây)
 Đem pipeline và ngưỡng `0.55` đã khóa đánh giá **một lần duy nhất** trên **549** mẫu `test_dd`:
-- Mô hình đạt **Test Accuracy = `91.62%` (`0.9162`)** và **F1-macro = `0.9161`** (cao hơn ngưỡng mặc định `0.50` là `0.9126` / `0.9164`).
-- Riêng lớp **1 — Phàn nàn** đạt **Precision = `0.9003`**, **Recall = `0.9391`** và **F1 = `0.9193`**; lớp 0 đạt F1 = `0.9129`.
-- **Kiểm chứng fallback `domain="unknown"`:** Khi ẩn hoàn toàn nhãn lĩnh vực lúc suy luận, mô hình vẫn đạt **Test Accuracy = `0.9126`** và **Test F1(1) = `0.9143`**, chứng minh tính ổn định ngoài thực tế.
-- **Phân tích lỗi (`reports/error_analysis.csv`):** Tổng số lỗi giảm xuống còn **46/549 mẫu** (**29 FP, 17 FN**; `app` 21, `fashion` 12, `cosmetic` 12, `mobile` 1). Các ca lỗi còn lại chủ yếu là bình luận khen kèm hỏi/nhận xét nhẹ (*"quần đẹp nhưng 1m6 mặc hơi ngắn"*) hoặc sai chính tả nặng (*"van con gàu"*).
+- Mô hình đạt **Test Accuracy = `91.62%`** (**95% Bootstrap CI: `[0.8944, 0.9399]`**) và **F1-macro = `0.9161`** (**95% CI: `[0.8936, 0.9395]`**).
+- Riêng lớp **1 — Phàn nàn** đạt **Precision = `0.9003`**, **Recall = `0.9391`** và **F1 = `0.9193`** (**95% CI: `[0.8956, 0.9418]`**).
+- **Ảnh hưởng của `domain`:** Trên CV, bổ sung `domain` giúp F1 tăng `+0.47%` (`0.9122 ± 0.0097` → `0.9169 ± 0.0098`). Trên Test, theo từng ngành: `mobile` `F1 = 0.9600`, `app` `0.9288`, `fashion` `0.9155`, `cosmetic` `0.8889`; và ngay cả khi ẩn `domain` (`"unknown"`), mô hình vẫn đạt **Test Accuracy = `0.9126`**, **F1(1) = `0.9143`**.
+- **Phân tích lỗi:** Trên tập Test còn **46/549 mẫu sai** (`reports/error_analysis.csv`: `29 FP, 17 FN`), đồng thời nhóm cũng xuất **398/4,136 mẫu sai Out-of-Fold trên `train_dd`** (`reports/train_oof_errors.csv`) để tự đánh giá các nhãn nhiễu hoặc câu lắt léo.
 
 ## Slide 12 — Đối chứng đa mô hình ML cổ điển & Diễn giải trọng số (10:30 – 11:45 | ~1 phút 15 giây)
-- Nhóm đối chứng trên cùng quy trình 5-fold CV giữa nhóm baseline lịch sử/tái lập (`MultinomialNB` `0.8787`, `LogisticRegression` `0.9085–0.9101`, `LinearSVC` `0.9108–0.9114`), các mô hình đơn lẻ đa góc nhìn (`ComplementNB` `0.8683`, `NB-Weighted CalSVC` `0.9055`, `CalibratedRidge` `0.9145`, `CalibratedLinearSVC` `0.9166`), bản không dùng domain (`VotingEnsemble No-Domain` `0.9122` CV / `0.9215` Test) và **`VotingEnsemble` (`0.9169` CV / `0.9193` Test)**.
-- **Lưu ý trung thực khoa học:** Dù `CalibratedRidge(alpha=0.8)` có `Test F1(1) = 0.9233`, nhóm **tuyệt đối không đổi mô hình sau khi xem tập Test** mà giữ nguyên **`VotingEnsemble`** đã thắng trên `train_dd` CV (`0.9169`) để chống rò rỉ lựa chọn trên tập Test.
-- Biểu đồ trọng số bên phải cho thấy mô hình học đúng tín hiệu ngôn ngữ: `hơi`, `nhưng`, `không`, `tệ`, `bị`, `[meta] log_word_count` kéo mạnh về **Phàn nàn**, còn `đẹp`, `không bị`, `tốt`, `rất` kéo về **Không phàn nàn**.
+- Nhóm đối chứng trên cùng quy trình 5-fold CV (`mean ± std`) giữa nhóm baseline (`MultinomialNB` `0.8787 ± 0.0105`, `LogisticRegression` `0.9085 ± 0.0086`, `LinearSVC` `0.9114 ± 0.0079`), các mô hình đơn lẻ đa góc nhìn (`CalibratedRidge` `0.9145 ± 0.0075`, `CalibratedLinearSVC` `0.9166 ± 0.0105`), bản không dùng domain (`0.9122 ± 0.0097`) và **`VotingEnsemble` (`0.9169 ± 0.0098` CV / `0.9193` Test)**.
+- **Learning Curve (`learning_curve.png`):** Đường CV F1 tăng ổn định theo số lượng mẫu và tiệm cận `0.9169`, chứng minh mô hình không bị overfitting nghiêm trọng. Biểu đồ trọng số bên dưới cho thấy mô hình học đúng tín hiệu ngôn ngữ (`hơi`, `nhưng`, `không`, `tệ`, `bị` vs `đẹp`, `không bị`, `tốt`).
 
 ## Slide 13 — Demo Gradio, Kiểm thử tự động & Hướng phát triển (11:45 – 12:45 | ~1 phút)
 - **Giao diện Demo (`app/demo_gradio.py`):** Đã đồng bộ sang `models/best_pipeline.joblib` + `models/model_meta.json`, hỗ trợ nhập 1 hoặc nhiều bình luận, chọn `Domain` tùy chọn (mặc định `Không chọn` → `unknown`) và lưu lịch sử duyệt.
-- **Kiểm thử & Tái lập:** Toàn bộ **35/35 pytest tests** (`test_pipeline.py`, `test_demo.py`) đều vượt qua 100%, và cả **5 notebook (`01`–`05`)** thực thi trọn vẹn từ đầu đến cuối không lỗi, không cảnh báo `FutureWarning`.
+- **Kiểm thử & Tái lập:** Toàn bộ **38/38 pytest tests** (`test_pipeline.py`, `test_demo.py`) đều vượt qua 100%, và cả **5 notebook (`01`–`05`)** thực thi trọn vẹn từ đầu đến cuối không lỗi, không cảnh báo `FutureWarning`.
 - **Hạn chế & Hướng phát triển:** Pipeline ML cổ điển vẫn khó xử lý câu mỉa mai hoặc ngữ cảnh dài. Hướng tiếp theo là tự động cập nhật `teencode.json`, thử nghiệm đối chứng **PhoBERT** khi có hạ tầng GPU và mở rộng phân loại đa nhãn theo khía cạnh.
 
 ## Slide 14 — Tài liệu tham khảo & Cảm ơn (12:45 – 13:15 | ~30 giây)

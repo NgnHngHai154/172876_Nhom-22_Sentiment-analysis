@@ -8,12 +8,13 @@ import joblib
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from sklearn.base import clone
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.ensemble import StackingClassifier, VotingClassifier
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression, RidgeClassifier, SGDClassifier
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
-from sklearn.model_selection import RandomizedSearchCV, StratifiedKFold, cross_validate
+from sklearn.model_selection import RandomizedSearchCV, StratifiedKFold, cross_val_predict, cross_validate
 from sklearn.naive_bayes import ComplementNB, MultinomialNB
 from sklearn.pipeline import Pipeline
 from sklearn.svm import LinearSVC
@@ -28,7 +29,14 @@ from src.config import (
     REPORT_DIR,
     set_seed,
 )
-from src.evaluate import evaluate, get_positive_scores, plot_top_features
+from src.evaluate import (
+    bootstrap_ci,
+    evaluate,
+    evaluate_by_domain,
+    get_positive_scores,
+    plot_learning_curve,
+    plot_top_features,
+)
 from src.features import build_feature_pipeline
 
 
@@ -261,10 +269,13 @@ def compare_models_cv(
         rows.append({
             "model": name,
             "cv_accuracy": round(float(res["test_acc"].mean()), 4),
+            "cv_accuracy_std": round(float(res["test_acc"].std()), 4),
             "cv_precision_1": round(float(res["test_p1"].mean()), 4),
             "cv_recall_1": round(float(res["test_r1"].mean()), 4),
             "cv_f1_1": round(float(res["test_f1"].mean()), 4),
+            "cv_f1_1_std": round(float(res["test_f1"].std()), 4),
             "cv_f1_macro": round(float(res["test_f1_macro"].mean()), 4),
+            "cv_f1_macro_std": round(float(res["test_f1_macro"].std()), 4),
             "fit_time_s": round(float(res["fit_time"].mean()), 3),
         })
 
@@ -317,10 +328,13 @@ def _cv_eval_pipeline(pipe: Pipeline, df_train: pd.DataFrame, y_train, cv) -> Di
     res = cross_validate(pipe, df_train, y_train, cv=cv, scoring=scoring, n_jobs=-1)
     return {
         "cv_accuracy": round(float(res["test_acc"].mean()), 4),
+        "cv_accuracy_std": round(float(res["test_acc"].std()), 4),
         "cv_precision_1": round(float(res["test_p1"].mean()), 4),
         "cv_recall_1": round(float(res["test_r1"].mean()), 4),
         "cv_f1_1": round(float(res["test_f1"].mean()), 4),
+        "cv_f1_1_std": round(float(res["test_f1"].std()), 4),
         "cv_f1_macro": round(float(res["test_f1_macro"].mean()), 4),
+        "cv_f1_macro_std": round(float(res["test_f1_macro"].std()), 4),
         "fit_time_s": round(float(res["fit_time"].mean()), 3),
     }
 
@@ -684,10 +698,13 @@ def run_experiments_cv(save_artifacts: bool = True, cv_splits: int = 5) -> Dict[
             "uses_domain": cand["fp_cfg"]["use_domain"],
             "threshold": 0.5,
             "cv_accuracy": cand["cv_accuracy"],
+            "cv_accuracy_std": cand["cv_accuracy_std"],
             "cv_precision_1": cand["cv_precision_1"],
             "cv_recall_1": cand["cv_recall_1"],
             "cv_f1_1": cand["cv_f1_1"],
+            "cv_f1_1_std": cand["cv_f1_1_std"],
             "cv_f1_macro": cand["cv_f1_macro"],
+            "cv_f1_macro_std": cand["cv_f1_macro_std"],
             "fit_time_s": cand["fit_time_s"],
             **te_m,
         })
@@ -699,10 +716,13 @@ def run_experiments_cv(save_artifacts: bool = True, cv_splits: int = 5) -> Dict[
         "uses_domain": winner["fp_cfg"]["use_domain"],
         "threshold": best_th,
         "cv_accuracy": winner["cv_accuracy"],
+        "cv_accuracy_std": winner["cv_accuracy_std"],
         "cv_precision_1": winner["cv_precision_1"],
         "cv_recall_1": winner["cv_recall_1"],
         "cv_f1_1": winner["cv_f1_1"],
+        "cv_f1_1_std": winner["cv_f1_1_std"],
         "cv_f1_macro": winner["cv_f1_macro"],
+        "cv_f1_macro_std": winner["cv_f1_macro_std"],
         "fit_time_s": winner["fit_time_s"],
         **winner_test_opt,
     }
@@ -713,10 +733,13 @@ def run_experiments_cv(save_artifacts: bool = True, cv_splits: int = 5) -> Dict[
         "uses_domain": False,
         "threshold": best_th,
         "cv_accuracy": winner["cv_accuracy"],
+        "cv_accuracy_std": winner["cv_accuracy_std"],
         "cv_precision_1": winner["cv_precision_1"],
         "cv_recall_1": winner["cv_recall_1"],
         "cv_f1_1": winner["cv_f1_1"],
+        "cv_f1_1_std": winner["cv_f1_1_std"],
         "cv_f1_macro": winner["cv_f1_macro"],
+        "cv_f1_macro_std": winner["cv_f1_macro_std"],
         "fit_time_s": winner["fit_time_s"],
         **winner_test_nodom,
     }
@@ -732,6 +755,10 @@ def run_experiments_cv(save_artifacts: bool = True, cv_splits: int = 5) -> Dict[
     n_features = int(best_pipe.named_steps["feat"].transform(df_train.iloc[:1]).shape[1])
     word_tfidf_step = best_pipe.named_steps["feat"].named_transformers_["word"].named_steps["tfidf"]
     word_vocab_size = int(len(word_tfidf_step.vocabulary_))
+
+    test_probs_for_ci = get_positive_scores(best_pipe, df_test)
+    ci_95 = bootstrap_ci(y_test, test_probs_for_ci, threshold=best_th, n_boot=2000, seed=RANDOM_STATE)
+    domain_df = evaluate_by_domain(best_pipe, df_test, threshold=best_th)
 
     meta = {
         "best_model_name": winner["name"],
@@ -749,8 +776,11 @@ def run_experiments_cv(save_artifacts: bool = True, cv_splits: int = 5) -> Dict[
         "uses_domain": bool(winner["fp_cfg"]["use_domain"]),
         "best_params": winner["params"],
         "best_cv_f1": winner["cv_f1_1"],
+        "best_cv_f1_std": winner["cv_f1_1_std"],
         "best_cv_accuracy": winner["cv_accuracy"],
+        "best_cv_accuracy_std": winner["cv_accuracy_std"],
         "best_cv_f1_macro": winner["cv_f1_macro"],
+        "best_cv_f1_macro_std": winner["cv_f1_macro_std"],
         "val_best_f1": round(val_best_f1, 4),
         "best_threshold": float(best_th),
         "test_metrics": {
@@ -759,6 +789,8 @@ def run_experiments_cv(save_artifacts: bool = True, cv_splits: int = 5) -> Dict[
             "recall_1": winner_test_opt["test_recall_1"],
             "f1_1": winner_test_opt["test_f1_1"],
             "f1_macro": winner_test_opt["test_f1_macro"],
+            "bootstrap_ci_95": ci_95,
+            "by_domain": domain_df.to_dict(orient="records"),
             "default_threshold_0_5": winner_test_def,
             "domain_unknown_at_inference": winner_test_nodom,
         },
@@ -796,7 +828,73 @@ def run_experiments_cv(save_artifacts: bool = True, cv_splits: int = 5) -> Dict[
         joblib.dump(legacy_clf, MODEL_DIR / "logreg_model.joblib")
 
         ablation_df.to_csv(REPORT_DIR / "ablation_results.csv", index=False, encoding="utf-8-sig")
-        comparison_df.to_csv(REPORT_DIR / "experiment_comparison.csv", index=False, encoding="utf-8-sig")
+
+        # Lưu lỗi Out-of-Fold (5-fold CV) trên train_dd của mô hình cuối cùng để tự kiểm tra nhãn nhiễu
+        oof_probs = cross_val_predict(
+            clone(best_pipe), df_train, y_train, cv=cv, method="predict_proba", n_jobs=-1
+        )[:, 1]
+        oof_preds = (oof_probs >= best_th).astype(int)
+        oof_err_mask = oof_preds != y_train
+        oof_err_df = df_train.loc[oof_err_mask, ["review", "label", "domain", "clean_text", "clean_tokens"]].copy()
+        oof_err_df["y_pred"] = oof_preds[oof_err_mask]
+        oof_err_df["p_complaint"] = np.round(oof_probs[oof_err_mask], 4)
+        oof_err_df["error_type"] = np.where(
+            oof_err_df["y_pred"] == 1,
+            "FP (không phàn nàn -> đoán phàn nàn)",
+            "FN (phàn nàn -> đoán không phàn nàn)",
+        )
+        oof_err_df.to_csv(REPORT_DIR / "train_oof_errors.csv", index=False, encoding="utf-8-sig")
+
+        # Vẽ Learning Curve trên train_dd
+        plot_learning_curve(
+            clone(best_pipe),
+            df_train,
+            y_train,
+            cv=cv,
+            show_plot=False,
+            save_path=FIG_DIR / "learning_curve.png",
+        )
+
+        # Biểu đồ so sánh các mô hình trên CV (± std) và Test (trước khi format cột thành chuỗi)
+        plot_rows = comparison_df[comparison_df["group"].isin(["rerun_baseline", "classical_candidates", "winner_tuned_threshold"])].copy()
+        plot_rows = plot_rows.drop_duplicates(subset=["experiment"]).sort_values("cv_f1_1", ascending=True)
+        fig, ax = plt.subplots(figsize=(10, 6))
+        y_pos = np.arange(len(plot_rows))
+        h = 0.36
+        ax.barh(
+            y_pos - h / 2,
+            plot_rows["cv_f1_1"],
+            xerr=plot_rows["cv_f1_1_std"].fillna(0.0),
+            height=h,
+            label="CV F1(1) ± std",
+            color="#4C78A8",
+            capsize=2,
+        )
+        ax.barh(y_pos + h / 2, plot_rows["test_f1_1"], height=h, label="Test F1(1)", color="#E45756")
+        ax.set_yticks(y_pos)
+        ax.set_yticklabels(plot_rows["experiment"], fontsize=9)
+        ax.set_xlim(0.82, 0.96)
+        ax.set_xlabel("F1-score lớp 1 (Phàn nàn)")
+        ax.set_title("So sánh hiệu năng các mô hình ML cổ điển (CV 5-fold ± std vs Test)")
+        ax.grid(axis="x", alpha=0.3)
+        ax.legend()
+        plt.tight_layout()
+        plt.savefig(FIG_DIR / "model_comparison.png", dpi=200, bbox_inches="tight")
+        plt.close(fig)
+
+        # Định dạng mean ± std trực tiếp vào các cột CV trước khi xuất CSV
+        export_df = comparison_df.copy()
+        for col in ("cv_accuracy", "cv_f1_1", "cv_f1_macro"):
+            std_col = f"{col}_std"
+            if std_col in export_df.columns:
+                export_df[col] = export_df.apply(
+                    lambda r: f"{r[col]:.4f} ± {r[std_col]:.4f}"
+                    if pd.notna(r[col]) and pd.notna(r[std_col])
+                    else r[col],
+                    axis=1,
+                )
+        export_df = export_df.drop(columns=[c for c in export_df.columns if c.endswith("_std")])
+        export_df.to_csv(REPORT_DIR / "experiment_comparison.csv", index=False, encoding="utf-8-sig")
 
         # Lưu phân tích lỗi trên test_dd từ mô hình thắng cuộc
         test_probs = get_positive_scores(best_pipe, df_test)
@@ -842,25 +940,6 @@ def run_experiments_cv(save_artifacts: bool = True, cv_splits: int = 5) -> Dict[
         ax.legend()
         plt.tight_layout()
         plt.savefig(FIG_DIR / "threshold_tuning_val.png", dpi=200, bbox_inches="tight")
-        plt.close(fig)
-
-        # Biểu đồ so sánh các mô hình trên CV và Test
-        plot_rows = comparison_df[comparison_df["group"].isin(["rerun_baseline", "classical_candidates", "winner_tuned_threshold"])].copy()
-        plot_rows = plot_rows.drop_duplicates(subset=["experiment"]).sort_values("cv_f1_1", ascending=True)
-        fig, ax = plt.subplots(figsize=(10, 6))
-        y_pos = np.arange(len(plot_rows))
-        h = 0.36
-        ax.barh(y_pos - h / 2, plot_rows["cv_f1_1"], height=h, label="CV F1(1)", color="#4C78A8")
-        ax.barh(y_pos + h / 2, plot_rows["test_f1_1"], height=h, label="Test F1(1)", color="#E45756")
-        ax.set_yticks(y_pos)
-        ax.set_yticklabels(plot_rows["experiment"], fontsize=9)
-        ax.set_xlim(0.82, 0.96)
-        ax.set_xlabel("F1-score lớp 1 (Phàn nàn)")
-        ax.set_title("So sánh hiệu năng các mô hình ML cổ điển (CV 5-fold vs Test)")
-        ax.grid(axis="x", alpha=0.3)
-        ax.legend()
-        plt.tight_layout()
-        plt.savefig(FIG_DIR / "model_comparison.png", dpi=200, bbox_inches="tight")
         plt.close(fig)
 
     return {

@@ -192,7 +192,7 @@
 			\end{tabular}
 			\vspace{0.5em}
 			\begin{itemize}
-				\item \textbf{Khóa mô hình bằng CV:} \texttt{VotingEnsemble} đạt \textbf{CV F1(1) = 0.9169} (CV Acc = 0.9093) trên \texttt{train\_dd}.
+				\item \textbf{Khóa mô hình bằng CV:} \texttt{VotingEnsemble} đạt \textbf{CV F1(1) = 0.9169 $\pm$ 0.0098} (CV Acc = 0.9093 $\pm$ 0.0109) trên \texttt{train\_dd}.
 				\item \textbf{Quét Threshold (\texttt{val\_dd}):} \texttt{0.50} đạt F1(1) 0.9255; \textbf{\texttt{0.55}} đạt đỉnh \textbf{Val F1(1) = 0.9279} (Recall 0.9362, Prec 0.9199).
 			\end{itemize}
 		\end{column}
@@ -211,11 +211,10 @@
 	\begin{columns}[T]
 		\begin{column}{0.53\textwidth}
 			\begin{itemize}
-				\item \textbf{Kết quả Test (549 mẫu, \texttt{th=0.55}):} Accuracy = \textbf{0.9162}, F1-macro = \textbf{0.9161}.
-				\item \textbf{Lớp 1 (Phàn nàn):} Precision = 0.9003, \textbf{Recall = 0.9391}, \textbf{F1 = 0.9193}.
-				\item \textbf{Fallback \texttt{domain="unknown"}:} Test Acc = 0.9126, Test F1(1) = 0.9143.
-				\item \textbf{Tổng lỗi:} \textbf{46/549} mẫu (29 FP, 17 FN) -- giảm từ 50 lỗi so với trước; chỉ sót 17/279 phàn nàn.
-				\item \textbf{Nguyên nhân lỗi:} Câu vừa khen vừa hỏi/góp ý nhẹ (\textit{``mặc hơi ngắn''}), sai chính tả nặng (\textit{``van con gàu''}).
+				\item \textbf{Kết quả Test (549 mẫu, \texttt{th=0.55}):} Acc = \textbf{0.9162} (CI 95\%: [0.8944, 0.9399]), F1(1) = \textbf{0.9193} (CI 95\%: [0.8956, 0.9418]), Recall(1) = \textbf{0.9391}.
+				\item \textbf{Ảnh hưởng \texttt{domain}:} CV F1 tăng +0.47\% (0.9122 $\rightarrow$ 0.9169); \texttt{domain='unknown'} vẫn đạt Acc 0.9126, F1(1) 0.9143.
+				\item \textbf{Theo ngành (Test F1):} \texttt{mobile} 0.9600, \texttt{app} 0.9288, \texttt{fashion} 0.9155, \texttt{cosmetic} 0.8889.
+				\item \textbf{Kiểm tra lỗi:} \textbf{46/549} mẫu Test (\texttt{error\_analysis.csv}: 29 FP, 17 FN) và \textbf{398/4,136} mẫu Train OOF (\texttt{train\_oof\_errors.csv}).
 			\end{itemize}
 		\end{column}
 		\begin{column}{0.44\textwidth}
@@ -238,26 +237,25 @@
 				\hline
 				\textbf{Mô hình} & \textbf{CV F1(1)} & \textbf{Test Acc} & \textbf{Test F1(1)} \\
 				\hline
-				\texttt{MultinomialNB} (re-run) & 0.8787 & 0.8634 & 0.8714 \\
-				\texttt{LogisticRegression} (04\_eval) & 0.9101 & 0.9089 & 0.9135 \\
-				\texttt{LinearSVC} (04\_eval / re-run) & 0.9114 & 0.9162 & 0.9204 \\
-				\texttt{ComplementNB} (multi-view) & 0.8683 & 0.8597 & 0.8651 \\
-				\texttt{NB-Weighted CalSVC} & 0.9055 & 0.9107 & 0.9139 \\
-				\texttt{VotingEnsemble} (No-Domain) & 0.9122 & 0.9180 & 0.9215 \\
-				\texttt{CalibratedRidge} ($\alpha=0.8$) & 0.9145 & 0.9199 & 0.9233 \\
-				\texttt{CalibratedLinearSVC} ($C=0.45$) & 0.9166 & 0.9162 & 0.9199 \\
-				\textbf{\texttt{VotingEnsemble} (th=0.55)} & \textbf{0.9169} & \textbf{0.9162} & \textbf{0.9193} \\
+				\texttt{MultinomialNB} (re-run) & 0.8787 $\pm$ 0.0105 & 0.8634 & 0.8714 \\
+				\texttt{LogisticRegression} (re-run) & 0.9085 $\pm$ 0.0086 & 0.9162 & 0.9201 \\
+				\texttt{LinearSVC} (re-run) & 0.9114 $\pm$ 0.0079 & 0.9162 & 0.9204 \\
+				\texttt{ComplementNB} (multi-view) & 0.8683 $\pm$ 0.0108 & 0.8597 & 0.8651 \\
+				\texttt{VotingEnsemble} (No-Domain) & 0.9122 $\pm$ 0.0097 & 0.9180 & 0.9215 \\
+				\texttt{CalibratedRidge} ($\alpha=0.8$) & 0.9145 $\pm$ 0.0075 & 0.9199 & 0.9233 \\
+				\texttt{CalibratedLinearSVC} ($C=0.45$) & 0.9166 $\pm$ 0.0105 & 0.9162 & 0.9199 \\
+				\textbf{\texttt{VotingEnsemble} (th=0.55)} & \textbf{0.9169 $\pm$ 0.0098} & \textbf{0.9162} & \textbf{0.9193} \\
 				\hline
 			\end{tabular}
 			\vspace{0.3em}
 			\begin{itemize}
-				\item \textbf{Chống leakage:} Không đổi sang \texttt{CalibratedRidge} theo Test (0.9233) vì lựa chọn đã khóa theo CV cao nhất (\textbf{0.9169}).
+				\item \textbf{Chống leakage:} Không đổi theo Test (0.9233); khóa chọn theo CV (\textbf{0.9169 $\pm$ 0.0098}).
 			\end{itemize}
 		\end{column}
 		\begin{column}{0.46\textwidth}
 			\begin{figure}
 				\centering
-				\includegraphics[width=0.92\textwidth]{model_comparison.png}
+				\includegraphics[width=0.92\textwidth]{learning_curve.png}
 				\vspace{0.2em}
 				\includegraphics[width=0.92\textwidth]{top_features.png}
 			\end{figure}
